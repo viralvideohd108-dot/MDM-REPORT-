@@ -1,0 +1,2172 @@
+<!DOCTYPE html>
+<html lang="or">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Daily MDM Statement</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Arial', 'Kalinga', sans-serif;
+            -webkit-tap-highlight-color: transparent;
+            -webkit-text-size-adjust: 100%;
+        }
+
+        :root {
+            --primary-color: #3498db;
+            --secondary-color: #2ecc71;
+            --accent-color: #e74c3c;
+            --dark-color: #2c3e50;
+            --light-color: #ecf0f1;
+            --shadow: 0 3px 10px rgba(0, 0, 0, 0.1);
+            --radius: 8px;
+            --primary-bg: #e3f2fd;
+            --upper-primary-bg: #f3e5f5;
+            --cost-color: #e67e22;
+            --menu-bg: #fff8e1;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            padding: 8px;
+            color: var(--dark-color);
+            font-size: 15px;
+            line-height: 1.4;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .container {
+            max-width: 100%;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        /* Header Styling - Mobile Optimized */
+        header {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            padding: 12px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            margin-bottom: 15px;
+            border-left: 5px solid var(--secondary-color);
+        }
+
+        .header-top {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex: 1;
+            min-width: 0;
+        }
+
+        .logo i {
+            font-size: 1.8rem;
+            color: var(--primary-color);
+            flex-shrink: 0;
+        }
+
+        .logo-content {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .logo h1 {
+            font-size: 1.2rem;
+            color: var(--dark-color);
+            line-height: 1.2;
+            margin-bottom: 3px;
+            word-wrap: break-word;
+        }
+
+        .logo span {
+            color: var(--secondary-color);
+            font-weight: 700;
+        }
+
+        .logo p {
+            color: #666;
+            font-size: 0.75rem;
+            line-height: 1.1;
+        }
+
+        .date-controls {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            background: var(--light-color);
+            padding: 12px;
+            border-radius: var(--radius);
+            margin-top: 8px;
+        }
+
+        .date-row {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .date-input-group {
+            width: 100%;
+        }
+
+        .date-input-group label {
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            color: var(--dark-color);
+        }
+
+        .date-input, .menu-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 0.95rem;
+            transition: all 0.3s;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .date-input:focus, .menu-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Menu System - Mobile Friendly */
+        .menu-container {
+            position: relative;
+            flex-shrink: 0;
+        }
+
+        .menu-btn {
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            padding: 10px 14px;
+            border-radius: var(--radius);
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-weight: 600;
+            font-size: 0.85rem;
+            box-shadow: var(--shadow);
+            transition: all 0.3s;
+            white-space: nowrap;
+            min-height: 40px;
+        }
+
+        .menu-btn:hover {
+            background: #2980b9;
+            transform: translateY(-1px);
+        }
+
+        .dropdown-menu {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 92%;
+            max-width: 320px;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+            padding: 15px;
+            z-index: 1000;
+            display: none;
+        }
+
+        .dropdown-menu.active {
+            display: block;
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translate(-50%, -55%); }
+            to { opacity: 1; transform: translate(-50%, -50%); }
+        }
+
+        .month-selector {
+            width: 100%;
+            padding: 12px;
+            border-radius: 6px;
+            border: 1px solid #ddd;
+            margin-bottom: 15px;
+            font-size: 0.95rem;
+            background: white;
+        }
+
+        .menu-actions {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu-btn-action {
+            background: var(--light-color);
+            border: none;
+            padding: 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            transition: all 0.3s;
+            text-align: left;
+            font-size: 0.9rem;
+            min-height: 45px;
+        }
+
+        .menu-btn-action:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Main Form Container */
+        .main-form {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .form-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 15px;
+            box-shadow: var(--shadow);
+            position: relative;
+            overflow: hidden;
+            margin-bottom: 5px;
+        }
+
+        .form-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 5px;
+        }
+
+        .primary-section {
+            border-top: 5px solid #e74c3c;
+            background: var(--primary-bg);
+        }
+
+        .primary-section::before {
+            background: linear-gradient(90deg, #e74c3c, #f39c12);
+        }
+
+        .upper-primary-section {
+            border-top: 5px solid #9b59b6;
+            background: var(--upper-primary-bg);
+        }
+
+        .upper-primary-section::before {
+            background: linear-gradient(90deg, #9b59b6, #3498db);
+        }
+
+        .section-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 15px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+        }
+
+        .section-title i {
+            font-size: 1.4rem;
+            flex-shrink: 0;
+        }
+
+        .primary-section .section-title i {
+            color: #e74c3c;
+        }
+
+        .upper-primary-section .section-title i {
+            color: #9b59b6;
+        }
+
+        .section-title h2 {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+            line-height: 1.3;
+            flex: 1;
+        }
+
+        .student-count {
+            width: 100%;
+            margin-bottom: 15px;
+        }
+
+        .count-input {
+            width: 100%;
+        }
+
+        .count-input label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .student-input {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #ddd;
+            border-radius: 6px;
+            font-size: 1.1rem;
+            transition: all 0.3s;
+            text-align: center;
+            font-weight: bold;
+            background: white;
+            -webkit-appearance: none;
+            appearance: none;
+        }
+
+        .student-input:focus {
+            border-color: var(--primary-color);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.2);
+        }
+
+        /* Food Item Selection - Mobile Optimized */
+        .food-item-selection {
+            margin-top: 15px;
+        }
+
+        .food-item-list {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 10px;
+        }
+
+        .food-item-card {
+            background: white;
+            padding: 12px 8px;
+            border-radius: 6px;
+            border: 2px solid #ddd;
+            cursor: pointer;
+            transition: all 0.3s;
+            text-align: center;
+            min-height: 70px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .food-item-card.selected {
+            border-color: var(--secondary-color);
+            background: #e8f5e9;
+            transform: scale(1.02);
+        }
+
+        .food-item-card:active {
+            transform: scale(0.98);
+        }
+
+        .food-item-name {
+            font-weight: 600;
+            font-size: 0.8rem;
+            margin-bottom: 3px;
+            line-height: 1.1;
+        }
+
+        .food-item-quantity {
+            font-size: 0.7rem;
+            color: #666;
+        }
+
+        .selected-food-items {
+            margin-top: 15px;
+            background: #f8f9fa;
+            padding: 12px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary-color);
+        }
+
+        .selected-food-title {
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: var(--dark-color);
+            font-size: 0.9rem;
+        }
+
+        .selected-items-list {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .selected-item {
+            background: white;
+            padding: 6px 10px;
+            border-radius: 15px;
+            border: 1px solid var(--primary-color);
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            font-size: 0.75rem;
+        }
+
+        .remove-item {
+            color: var(--accent-color);
+            cursor: pointer;
+            font-size: 0.8rem;
+            padding: 2px;
+        }
+
+        /* Cost Display */
+        .cost-display {
+            background: #fff8e1;
+            padding: 8px 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            border-left: 3px solid var(--cost-color);
+        }
+
+        .cost-display .cost-label {
+            font-weight: 600;
+            color: var(--dark-color);
+            margin-bottom: 3px;
+            font-size: 0.8rem;
+        }
+
+        .cost-display .cost-value {
+            font-size: 1rem;
+            font-weight: 700;
+            color: var(--cost-color);
+        }
+
+        /* Items Display - Mobile Optimized */
+        .items-container {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-top: 15px;
+        }
+
+        .item-card {
+            background: white;
+            padding: 12px 8px;
+            border-radius: 6px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            text-align: center;
+            transition: all 0.3s;
+            box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+            border: 1px solid #eee;
+            min-height: 100px;
+            justify-content: space-between;
+        }
+
+        .item-card:active {
+            transform: scale(0.98);
+        }
+
+        .item-icon {
+            font-size: 1.4rem;
+            margin-bottom: 6px;
+            color: var(--secondary-color);
+        }
+
+        .item-name {
+            font-weight: 600;
+            margin-bottom: 5px;
+            font-size: 0.75rem;
+            color: #555;
+            line-height: 1.1;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .item-quantity {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: var(--dark-color);
+            margin: 5px 0;
+        }
+
+        .per-student {
+            font-size: 0.65rem;
+            color: #777;
+            margin-top: 2px;
+        }
+
+        /* Summary Section - Mobile Optimized */
+        .summary-section {
+            background: white;
+            border-radius: var(--radius);
+            padding: 15px;
+            box-shadow: var(--shadow);
+            margin-bottom: 15px;
+            border-top: 5px solid var(--secondary-color);
+        }
+
+        .summary-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+
+        .summary-title i {
+            font-size: 1.4rem;
+            color: var(--primary-color);
+        }
+
+        .summary-title h2 {
+            font-size: 1.1rem;
+            color: var(--dark-color);
+        }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+
+        .summary-card {
+            background: var(--light-color);
+            padding: 12px 8px;
+            border-radius: 6px;
+            text-align: center;
+            transition: all 0.3s;
+            min-height: 80px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .summary-card:active {
+            transform: scale(0.98);
+        }
+
+        .summary-card h3 {
+            margin-bottom: 6px;
+            color: var(--dark-color);
+            font-size: 0.75rem;
+            line-height: 1.1;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .summary-value {
+            font-size: 1.1rem;
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .total-students .summary-value {
+            color: #e74c3c;
+        }
+
+        .total-quantity .summary-value {
+            color: #9b59b6;
+        }
+
+        .total-cost .summary-value {
+            color: var(--cost-color);
+        }
+
+        /* Buttons - Mobile Optimized */
+        .buttons-container {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            margin-top: 15px;
+        }
+
+        .btn {
+            padding: 16px;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.3s;
+            width: 100%;
+            min-height: 50px;
+            -webkit-tap-highlight-color: rgba(0,0,0,0.1);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn-submit {
+            background: var(--secondary-color);
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #27ae60;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(39, 174, 96, 0.3);
+        }
+
+        .btn-reset {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-reset:hover {
+            background: #d68910;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            margin-top: 15px;
+            padding: 12px;
+            color: #7f8c8d;
+            font-size: 0.75rem;
+            background: white;
+            border-radius: var(--radius);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.05);
+            line-height: 1.3;
+        }
+
+        /* Modal - Mobile Optimized */
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+            padding: 10px;
+            overflow-y: auto;
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal.active {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            border-radius: var(--radius);
+            width: 100%;
+            max-width: 95%;
+            max-height: 90vh;
+            overflow-y: auto;
+            padding: 15px;
+            box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+            -webkit-overflow-scrolling: touch;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid #eee;
+            position: sticky;
+            top: 0;
+            background: white;
+            z-index: 1;
+        }
+
+        .modal-header h2 {
+            color: var(--dark-color);
+            font-size: 1.1rem;
+            flex: 1;
+        }
+
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: #7f8c8d;
+            padding: 5px;
+            min-width: 30px;
+            min-height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .monthly-stats {
+            margin-top: 12px;
+        }
+
+        .data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 12px;
+            font-size: 0.75rem;
+            table-layout: fixed;
+        }
+
+        .data-table th, .data-table td {
+            border: 1px solid #ddd;
+            padding: 8px 4px;
+            text-align: center;
+            word-break: break-word;
+            overflow-wrap: break-word;
+        }
+
+        .data-table th {
+            background: var(--light-color);
+            font-weight: 600;
+            font-size: 0.7rem;
+        }
+
+        /* Overlay for modal */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.5);
+            z-index: 999;
+        }
+
+        .modal-overlay.active {
+            display: block;
+        }
+
+        /* Touch-friendly Scroll */
+        .touch-scroll {
+            -webkit-overflow-scrolling: touch;
+            overflow-y: auto;
+        }
+
+        /* Hide scrollbars but keep functionality */
+        .hide-scrollbar {
+            -ms-overflow-style: none;
+            scrollbar-width: none;
+        }
+
+        .hide-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+
+        /* Mobile-specific optimizations */
+        @media (max-width: 320px) {
+            .food-item-list,
+            .items-container,
+            .summary-grid {
+                grid-template-columns: 1fr;
+                gap: 6px;
+            }
+            
+            .date-controls {
+                padding: 10px;
+            }
+            
+            .form-section {
+                padding: 12px;
+            }
+            
+            .btn {
+                padding: 14px;
+                font-size: 0.95rem;
+            }
+        }
+
+        @media (min-width: 321px) and (max-width: 375px) {
+            .food-item-list,
+            .items-container,
+            .summary-grid {
+                gap: 7px;
+            }
+        }
+
+        @media (min-width: 376px) and (max-width: 425px) {
+            body {
+                padding: 10px;
+                font-size: 16px;
+            }
+            
+            .food-item-list,
+            .items-container {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 8px;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+
+        /* Tablet view */
+        @media (min-width: 768px) {
+            body {
+                padding: 15px;
+                font-size: 16px;
+            }
+            
+            .container {
+                max-width: 768px;
+            }
+            
+            .date-row {
+                flex-direction: row;
+                flex-wrap: wrap;
+            }
+            
+            .date-input-group {
+                flex: 1;
+                min-width: calc(50% - 5px);
+            }
+            
+            .food-item-list {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            
+            .items-container {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 10px;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 12px;
+            }
+            
+            .buttons-container {
+                flex-direction: row;
+                justify-content: center;
+            }
+            
+            .btn {
+                width: auto;
+                min-width: 180px;
+                max-width: 250px;
+            }
+        }
+
+        /* Desktop view */
+        @media (min-width: 1024px) {
+            .container {
+                max-width: 900px;
+            }
+            
+            .summary-grid {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .food-item-list {
+                grid-template-columns: repeat(4, 1fr);
+            }
+            
+            .items-container {
+                grid-template-columns: repeat(4, 1fr);
+            }
+        }
+
+        /* Landscape mode */
+        @media (orientation: landscape) and (max-height: 500px) {
+            .container {
+                max-height: 90vh;
+                overflow-y: auto;
+                padding-bottom: 20px;
+            }
+            
+            .date-row {
+                flex-direction: row;
+            }
+            
+            .date-input-group {
+                flex: 1;
+            }
+        }
+
+        /* Prevent zoom on input focus on mobile */
+        @media (max-width: 768px) {
+            input, select, textarea {
+                font-size: 16px !important;
+            }
+        }
+
+        /* Better touch targets */
+        button, 
+        input[type="button"], 
+        input[type="submit"],
+        .food-item-card,
+        .item-card {
+            min-height: 44px;
+        }
+
+        /* Loading indicator */
+        .loading {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.9);
+            z-index: 9999;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        .loading.active {
+            display: flex;
+        }
+
+        .spinner {
+            width: 40px;
+            height: 40px;
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid var(--primary-color);
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        /* Notification */
+        .notification {
+            position: fixed;
+            bottom: 20px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--secondary-color);
+            color: white;
+            padding: 12px 20px;
+            border-radius: var(--radius);
+            box-shadow: var(--shadow);
+            z-index: 1001;
+            display: none;
+            align-items: center;
+            gap: 10px;
+            max-width: 90%;
+            text-align: center;
+        }
+
+        .notification.active {
+            display: flex;
+            animation: slideUp 0.3s ease;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translate(-50%, 20px);
+            }
+            to {
+                opacity: 1;
+                transform: translate(-50%, 0);
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Indicator -->
+    <div class="loading" id="loading">
+        <div class="spinner"></div>
+        <div>ଲୋଡ୍ ହେଉଛି / Loading...</div>
+    </div>
+
+    <!-- Notification -->
+    <div class="notification" id="notification">
+        <i class="fas fa-check-circle"></i>
+        <span id="notification-text"></span>
+    </div>
+
+    <div class="container">
+        <header>
+            <div class="header-top">
+                <div class="logo">
+                    <i class="fas fa-utensils"></i>
+                    <div class="logo-content">
+                        <h1>Daily <span>MDM Statement</span></h1>
+                        <p>Mid-Day Meal Management System | ଶିଶୁବାଟିକା ରୁ ଶ୍ରେଣୀ 7 ପର୍ଯ୍ୟନ୍ତ</p>
+                    </div>
+                </div>
+                
+                <div class="menu-container">
+                    <button class="menu-btn" id="menu-toggle">
+                        <i class="fas fa-bars"></i>
+                        ମେନୁ
+                    </button>
+                    
+                    <div class="dropdown-menu" id="dropdown-menu">
+                        <h3>ମାସିକ ରିପୋର୍ଟ / Monthly Reports</h3>
+                        <select class="month-selector" id="month-selector">
+                            <option value="0">ଜାନୁଆରୀ / January</option>
+                            <option value="1">ଫେବୃଆରୀ / February</option>
+                            <option value="2">ମାର୍ଚ୍ଚ / March</option>
+                            <option value="3">ଅପ୍ରେଲ / April</option>
+                            <option value="4">ମଇ / May</option>
+                            <option value="5">ଜୁନ / June</option>
+                            <option value="6">ଜୁଲାଇ / July</option>
+                            <option value="7">ଅଗଷ୍ଟ / August</option>
+                            <option value="8">ସେପ୍ଟେମ୍ବର / September</option>
+                            <option value="9">ଅକ୍ଟୋବର / October</option>
+                            <option value="10">ନଭେମ୍ବର / November</option>
+                            <option value="11">ଡିସେମ୍ବର / December</option>
+                        </select>
+                        
+                        <div class="menu-actions">
+                            <button class="menu-btn-action" id="view-statement">
+                                <i class="far fa-eye"></i>
+                                ମାସିକ ବିବରଣୀ ଦେଖନ୍ତୁ
+                            </button>
+                            <button class="menu-btn-action" id="download-pdf">
+                                <i class="far fa-file-pdf"></i>
+                                PDF ଡାଉନଲୋଡ କରନ୍ତୁ
+                            </button>
+                            <button class="menu-btn-action" id="download-excel">
+                                <i class="far fa-file-excel"></i>
+                                Excel ଡାଉନଲୋଡ କରନ୍ତୁ
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="date-controls">
+                <div class="date-row">
+                    <div class="date-input-group">
+                        <label for="select-date">ତାରିଖ ବାଛନ୍ତୁ / Select Date:</label>
+                        <input type="date" id="select-date" class="date-input" value="">
+                    </div>
+                    
+                    <div class="date-input-group">
+                        <label for="food-menu">ଆଜିର ଖାଦ୍ୟ ମେନୁ / Today's Food Menu:</label>
+                        <input type="text" id="food-menu" class="menu-input" placeholder="ଆପଣଆପେ ବଛା ଯାଇଛି / Auto Selected" readonly>
+                    </div>
+                </div>
+            </div>
+        </header>
+        
+        <main class="touch-scroll hide-scrollbar">
+            <!-- Food Item Selection Section -->
+            <section class="form-section">
+                <div class="section-title">
+                    <i class="fas fa-utensils"></i>
+                    <h2>ଖାଦ୍ୟ ସାମଗ୍ରୀ ବାଛନ୍ତୁ / Select Food Items</h2>
+                </div>
+                
+                <div class="food-item-selection">
+                    <p>ନିମ୍ନଲିଖିତ ଖାଦ୍ୟ ସାମଗ୍ରୀ ମଧ୍ୟରୁ ବାଛନ୍ତୁ / Select from the following food items:</p>
+                    
+                    <div class="food-item-list" id="food-item-list">
+                        <!-- Food items will be populated by JavaScript -->
+                    </div>
+                    
+                    <div class="selected-food-items">
+                        <div class="selected-food-title">ବଛା ଖାଦ୍ୟ ସାମଗ୍ରୀ / Selected Food Items:</div>
+                        <div class="selected-items-list" id="selected-items-list">
+                            <!-- Selected items will be displayed here -->
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <div class="main-form">
+                <!-- Primary Students Section -->
+                <section class="form-section primary-section">
+                    <div class="section-title">
+                        <i class="fas fa-child"></i>
+                        <h2>ପ୍ରାଥମିକ ଛାତ୍ରଛାତ୍ରୀ (ଶିଶୁବାଟିକା - ଶ୍ରେଣୀ 5) / Primary Students</h2>
+                    </div>
+                    
+                    <div class="student-count">
+                        <div class="count-input">
+                            <label for="primary-students">ଛାତ୍ରଛାତ୍ରୀ ସଂଖ୍ୟା / Number of Students:</label>
+                            <input type="number" id="primary-students" class="student-input" min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="cost-display">
+                        <div class="cost-label">ପ୍ରତି ଛାତ୍ର ଖର୍ଚ୍ଚ / Cost per student:</div>
+                        <div class="cost-value">₹11.15</div>
+                    </div>
+                    
+                    <div class="items-container" id="primary-items">
+                        <!-- Primary items will be populated by JavaScript -->
+                    </div>
+                </section>
+                
+                <!-- Upper Primary Students Section -->
+                <section class="form-section upper-primary-section">
+                    <div class="section-title">
+                        <i class="fas fa-user-graduate"></i>
+                        <h2>ଉଚ୍ଚ ପ୍ରାଥମିକ ଛାତ୍ରଛାତ୍ରୀ (ଶ୍ରେଣୀ 6 - 7) / Upper Primary Students</h2>
+                    </div>
+                    
+                    <div class="student-count">
+                        <div class="count-input">
+                            <label for="upper-primary-students">ଛାତ୍ରଛାତ୍ରୀ ସଂଖ୍ୟା / Number of Students:</label>
+                            <input type="number" id="upper-primary-students" class="student-input" min="0" value="0">
+                        </div>
+                    </div>
+                    
+                    <div class="cost-display">
+                        <div class="cost-label">ପ୍ରତି ଛାତ୍ର ଖର୍ଚ୍ଚ / Cost per student:</div>
+                        <div class="cost-value">₹14.74</div>
+                    </div>
+                    
+                    <div class="items-container" id="upper-primary-items">
+                        <!-- Upper primary items will be populated by JavaScript -->
+                    </div>
+                </section>
+            </div>
+            
+            <!-- Summary Section -->
+            <section class="summary-section">
+                <div class="summary-title">
+                    <i class="fas fa-chart-pie"></i>
+                    <h2>ଆଜିର ସାରାଂଶ / Today's Summary</h2>
+                </div>
+                
+                <div class="summary-grid">
+                    <div class="summary-card total-students">
+                        <h3>ସର୍ବମୋଟ ଛାତ୍ରଛାତ୍ରୀ / Total Students</h3>
+                        <div class="summary-value" id="total-students">0</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ଚାଉଳ / Total Rice</h3>
+                        <div class="summary-value" id="total-rice">0g</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ଡାଲି / Total Dal</h3>
+                        <div class="summary-value" id="total-dal">0g</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ତେଲ / Total Oil</h3>
+                        <div class="summary-value" id="total-oil">0ml</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ସୋୟାବିନ / Total Soyabin</h3>
+                        <div class="summary-value" id="total-soyabin">0g</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ଅଣ୍ଡା / Total Eggs</h3>
+                        <div class="summary-value" id="total-eggs">0</div>
+                    </div>
+                    
+                    <div class="summary-card">
+                        <h3>ସର୍ବମୋଟ ପନିପରିବା / Total Vegetables</h3>
+                        <div class="summary-value" id="total-vegetables">0g</div>
+                    </div>
+                    
+                    <div class="summary-card total-quantity">
+                        <h3>ସର୍ବମୋଟ ବାଦାମ ଲଡ଼ୁ / Total Badam Ladoo</h3>
+                        <div class="summary-value" id="total-ladoo">0</div>
+                    </div>
+                    
+                    <div class="summary-card total-cost">
+                        <h3>ସର୍ବମୋଟ ଖର୍ଚ୍ଚ / Total Cost</h3>
+                        <div class="summary-value" id="total-cost">₹0</div>
+                    </div>
+                </div>
+            </section>
+            
+            <!-- Action Buttons -->
+            <div class="buttons-container">
+                <button class="btn btn-submit" id="submit-data">
+                    <i class="fas fa-save"></i>
+                    ଡେଟା ସାଇତନ୍ତୁ / Save Data
+                </button>
+                <button class="btn btn-reset" id="reset-form">
+                    <i class="fas fa-redo"></i>
+                    ଫର୍ମ ରିସେଟ୍ କରନ୍ତୁ / Reset Form
+                </button>
+            </div>
+        </main>
+        
+        <footer>
+            <p>Daily MDM Statement System | Developed for School Mid-Day Meal Management</p>
+            <p>© 2023 ସମସ୍ତ ଅଧିକାର ସଂରକ୍ଷିତ / All rights reserved</p>
+        </footer>
+    </div>
+    
+    <!-- Modal for Monthly Data -->
+    <div class="modal" id="monthly-modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="modal-title">ମାସିକ ବିବରଣୀ / Monthly Statement</h2>
+                <button class="close-modal" id="close-monthly-modal">&times;</button>
+            </div>
+            <div class="monthly-stats touch-scroll">
+                <p>ମାସ ବାଛନ୍ତୁ ଏବଂ ଡେଟା ଦେଖନ୍ତୁ / Select month and view data</p>
+                <table class="data-table" id="monthly-table">
+                    <thead>
+                        <tr>
+                            <th style="width: 15%">ତାରିଖ / Date</th>
+                            <th style="width: 25%">ଖାଦ୍ୟ ମେନୁ / Food Menu</th>
+                            <th style="width: 12%">ପ୍ରାଥମିକ / Primary</th>
+                            <th style="width: 12%">ଉଚ୍ଚ ପ୍ରାଥମିକ / Upper Primary</th>
+                            <th style="width: 12%">ସର୍ବମୋଟ / Total</th>
+                            <th style="width: 24%">ସର୍ବମୋଟ ଖର୍ଚ୍ଚ / Total Cost (₹)</th>
+                        </tr>
+                    </thead>
+                    <tbody id="monthly-table-body">
+                        <!-- Monthly data will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Overlay for modals -->
+    <div class="modal-overlay" id="modal-overlay"></div>
+    
+    <script>
+        // Show loading
+        function showLoading() {
+            document.getElementById('loading').classList.add('active');
+        }
+        
+        // Hide loading
+        function hideLoading() {
+            document.getElementById('loading').classList.remove('active');
+        }
+        
+        // Show notification
+        function showNotification(message, type = 'success') {
+            const notification = document.getElementById('notification');
+            const text = document.getElementById('notification-text');
+            
+            text.textContent = message;
+            notification.className = `notification ${type}`;
+            notification.classList.add('active');
+            
+            setTimeout(() => {
+                notification.classList.remove('active');
+            }, 3000);
+        }
+
+        // Define food items with quantities per student
+        const primaryItems = [
+            { id: "rice", name: "ଚାଉଳ / Rice", quantity: 100, unit: "g", icon: "fas fa-bread-slice" },
+            { id: "dal", name: "ଡାଲି / Dal", quantity: 25, unit: "g", icon: "fas fa-seedling" },
+            { id: "oil", name: "ତେଲ / Oil", quantity: 5, unit: "ml", icon: "fas fa-oil-can" },
+            { id: "soyabin", name: "ସୋୟାବିନ / Soyabin", quantity: 12, unit: "g", icon: "fas fa-leaf" },
+            { id: "egg", name: "ଅଣ୍ଡା / Egg", quantity: 1, unit: "pcs", icon: "fas fa-egg" },
+            { id: "vegetable", name: "ପନିପରିବା / Vegetable", quantity: 60, unit: "g", icon: "fas fa-carrot" },
+            { id: "ladoo", name: "ବାଦାମ ଲଡ଼ୁ / Badam Ladoo", quantity: 1, unit: "pcs", icon: "fas fa-cookie" }
+        ];
+        
+        const upperPrimaryItems = [
+            { id: "rice", name: "ଚାଉଳ / Rice", quantity: 150, unit: "g", icon: "fas fa-bread-slice" },
+            { id: "dal", name: "ଡାଲି / Dal", quantity: 30, unit: "g", icon: "fas fa-seedling" },
+            { id: "oil", name: "ତେଲ / Oil", quantity: 7.5, unit: "ml", icon: "fas fa-oil-can" },
+            { id: "soyabin", name: "ସୋୟାବିନ / Soyabin", quantity: 25, unit: "g", icon: "fas fa-leaf" },
+            { id: "egg", name: "ଅଣ୍ଡା / Egg", quantity: 1, unit: "pcs", icon: "fas fa-egg" },
+            { id: "vegetable", name: "ପନିପରିବା / Vegetable", quantity: 100, unit: "g", icon: "fas fa-carrot" },
+            { id: "ladoo", name: "ବାଦାମ ଲଡ଼ୁ / Badam Ladoo", quantity: 1, unit: "pcs", icon: "fas fa-cookie" }
+        ];
+
+        // Available food items for selection
+        const availableFoodItems = [
+            { id: "rice", name: "ଚାଉଳ / Rice", hasLadoo: false },
+            { id: "dal", name: "ଡାଲି / Dal", hasLadoo: false },
+            { id: "oil", name: "ତେଲ / Oil", hasLadoo: false },
+            { id: "soyabin", name: "ସୋୟାବିନ / Soyabin", hasLadoo: false },
+            { id: "egg", name: "ଅଣ୍ଡା / Egg", hasLadoo: false },
+            { id: "vegetable", name: "ପନିପରିବା / Vegetable", hasLadoo: false },
+            { id: "ladoo", name: "ବାଦାମ ଲଡ଼ୁ / Badam Ladoo", hasLadoo: true }
+        ];
+        
+        // Day-wise menu templates
+        const dayWiseMenus = {
+            "Monday": "ଚାଉଳ ଏବଂ ଅଣ୍ଡା ତରକାରୀ / Rice and Egg Curry",
+            "Tuesday": "ଚାଉଳ, ସୋୟା ତରକାରୀ, ବାଦାମ ଲଡ଼ୁ / Rice, Soya Curry, Badam Ladoo",
+            "Wednesday": "ଚାଉଳ ଏବଂ ଅଣ୍ଡା ତରକାରୀ / Rice and Egg Curry",
+            "Thursday": "ଚାଉଳ, ଡାଲି, ବାଦାମ ଲଡ଼ୁ / Rice, Dal, Badam Ladoo",
+            "Friday": "ଚାଉଳ ଏବଂ ଅଣ୍ଡା ତରକାରୀ / Rice and Egg Curry",
+            "Saturday": "ଚାଉଳ, ସୋୟା ତରକାରୀ, ବାଦାମ ଲଡ଼ୁ / Rice, Soya Curry, Badam Ladoo"
+        };
+        
+        // Day-wise item selection
+        const dayWiseItems = {
+            "Monday": ["rice", "egg", "oil", "vegetable"],
+            "Tuesday": ["rice", "soyabin", "oil", "vegetable", "ladoo"],
+            "Wednesday": ["rice", "egg", "oil", "vegetable"],
+            "Thursday": ["rice", "dal", "oil", "vegetable", "ladoo"],
+            "Friday": ["rice", "egg", "oil", "vegetable"],
+            "Saturday": ["rice", "soyabin", "oil", "vegetable", "ladoo"]
+        };
+        
+        // Cost per student
+        const PRIMARY_COST_PER_STUDENT = 11.15;
+        const UPPER_PRIMARY_COST_PER_STUDENT = 14.74;
+        
+        // Selected food items
+        let selectedFoodItems = [];
+
+        // Initialize the application
+        document.addEventListener('DOMContentLoaded', function() {
+            showLoading();
+            
+            setTimeout(() => {
+                // Set current date
+                const now = new Date();
+                const todayDate = now.toISOString().split('T')[0];
+                
+                // Set date inputs
+                const dateInput = document.getElementById('select-date');
+                dateInput.value = todayDate;
+                
+                // Get day name and auto-select items
+                const dayName = getDayName(now);
+                autoSelectDayItems(dayName);
+                
+                // Render food items for selection
+                renderFoodItemSelection();
+                
+                // Render food items for both sections
+                renderFoodItems('primary-items', primaryItems, 'primary');
+                renderFoodItems('upper-primary-items', upperPrimaryItems, 'upper-primary');
+                
+                // Set current month in selector
+                document.getElementById('month-selector').value = now.getMonth();
+                
+                // Set up event listeners
+                setupEventListeners();
+                
+                // Calculate initial values
+                calculateTotals();
+                
+                // Load any saved data for today
+                loadTodayData();
+                
+                hideLoading();
+            }, 500);
+        });
+        
+        // Get day name from date
+        function getDayName(date) {
+            const days = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+            return days[date.getDay()];
+        }
+        
+        // Auto-select items based on day
+        function autoSelectDayItems(dayName) {
+            // Clear previous selections
+            selectedFoodItems = [];
+            
+            // Get items for the day
+            const dayItems = dayWiseItems[dayName] || [];
+            
+            // Select items
+            dayItems.forEach(itemId => {
+                const item = availableFoodItems.find(i => i.id === itemId);
+                if (item) {
+                    selectedFoodItems.push(item);
+                }
+            });
+            
+            // Set menu text based on day
+            const menuInput = document.getElementById('food-menu');
+            menuInput.value = dayWiseMenus[dayName] || "ଚାଉଳ ଏବଂ ଅଣ୍ଡା ତରକାରୀ / Rice and Egg Curry";
+        }
+        
+        // Render food items for selection
+        function renderFoodItemSelection() {
+            const container = document.getElementById('food-item-list');
+            container.innerHTML = '';
+            
+            availableFoodItems.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'food-item-card';
+                if (selectedFoodItems.some(selected => selected.id === item.id)) {
+                    itemCard.classList.add('selected');
+                }
+                itemCard.dataset.id = item.id;
+                itemCard.innerHTML = `
+                    <div class="food-item-name">${item.name}</div>
+                    ${item.hasLadoo ? '<div class="food-item-quantity">(ବିଶେଷ ଖାଦ୍ୟ / Special Item)</div>' : ''}
+                `;
+                
+                itemCard.addEventListener('click', function() {
+                    toggleFoodItem(item);
+                });
+                
+                container.appendChild(itemCard);
+            });
+            
+            // Update selected items display
+            updateSelectedItemsDisplay();
+        }
+        
+        // Toggle food item selection
+        function toggleFoodItem(item) {
+            const index = selectedFoodItems.findIndex(i => i.id === item.id);
+            const itemCard = document.querySelector(`.food-item-card[data-id="${item.id}"]`);
+            
+            if (index === -1) {
+                // Add item
+                selectedFoodItems.push(item);
+                itemCard.classList.add('selected');
+            } else {
+                // Remove item
+                selectedFoodItems.splice(index, 1);
+                itemCard.classList.remove('selected');
+            }
+            
+            updateSelectedItemsDisplay();
+            updateMenuFromSelectedItems();
+            calculateTotals();
+        }
+        
+        // Update menu text based on selected items
+        function updateMenuFromSelectedItems() {
+            const menuInput = document.getElementById('food-menu');
+            
+            if (selectedFoodItems.length === 0) {
+                menuInput.value = "କୌଣସି ଖାଦ୍ୟ ସାମଗ୍ରୀ ବଛା ହୋଇନାହିଁ / No food items selected";
+                return;
+            }
+            
+            // Create menu text from selected items
+            const itemNames = selectedFoodItems.map(item => {
+                return item.name.split('/')[0].trim();
+            });
+            
+            let menuText = itemNames.join(', ');
+            
+            // Add English translation
+            const englishNames = selectedFoodItems.map(item => {
+                return item.name.split('/')[1].trim();
+            });
+            
+            menuText += ' / ' + englishNames.join(', ');
+            menuInput.value = menuText;
+        }
+        
+        // Update selected items display
+        function updateSelectedItemsDisplay() {
+            const container = document.getElementById('selected-items-list');
+            container.innerHTML = '';
+            
+            if (selectedFoodItems.length === 0) {
+                container.innerHTML = '<div style="color: #999; font-style: italic;">କୌଣସି ଖାଦ୍ୟ ସାମଗ୍ରୀ ବଛା ହୋଇନାହିଁ / No food items selected</div>';
+                return;
+            }
+            
+            selectedFoodItems.forEach((item, index) => {
+                const selectedItem = document.createElement('div');
+                selectedItem.className = 'selected-item';
+                selectedItem.innerHTML = `
+                    ${item.name}
+                    <span class="remove-item" data-index="${index}">
+                        <i class="fas fa-times"></i>
+                    </span>
+                `;
+                
+                container.appendChild(selectedItem);
+            });
+            
+            // Add event listeners to remove buttons
+            document.querySelectorAll('.remove-item').forEach(button => {
+                button.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const index = parseInt(this.dataset.index);
+                    removeSelectedItem(index);
+                });
+            });
+        }
+        
+        // Remove selected item
+        function removeSelectedItem(index) {
+            const item = selectedFoodItems[index];
+            selectedFoodItems.splice(index, 1);
+            
+            // Update card selection
+            const itemCard = document.querySelector(`.food-item-card[data-id="${item.id}"]`);
+            if (itemCard) {
+                itemCard.classList.remove('selected');
+            }
+            
+            updateSelectedItemsDisplay();
+            updateMenuFromSelectedItems();
+            calculateTotals();
+        }
+        
+        // Render food items for calculation
+        function renderFoodItems(containerId, items, type) {
+            const container = document.getElementById(containerId);
+            container.innerHTML = '';
+            
+            items.forEach(item => {
+                const itemCard = document.createElement('div');
+                itemCard.className = 'item-card';
+                itemCard.innerHTML = `
+                    <div class="item-icon"><i class="${item.icon}"></i></div>
+                    <div class="item-name">${item.name}</div>
+                    <div class="item-quantity" id="${type}-${item.id}">0${item.unit}</div>
+                    <div class="per-student">ପ୍ରତି ଛାତ୍ର / Per Student: ${item.quantity}${item.unit}</div>
+                `;
+                container.appendChild(itemCard);
+            });
+        }
+        
+        // Set up event listeners
+        function setupEventListeners() {
+            // Student count inputs
+            document.getElementById('primary-students').addEventListener('input', calculateTotals);
+            document.getElementById('upper-primary-students').addEventListener('input', calculateTotals);
+            
+            // Date input
+            document.getElementById('select-date').addEventListener('change', function() {
+                const date = new Date(this.value);
+                const dayName = getDayName(date);
+                autoSelectDayItems(dayName);
+                renderFoodItemSelection();
+                updateSelectedItemsDisplay();
+                calculateTotals();
+                loadTodayData();
+            });
+            
+            // Menu toggle
+            document.getElementById('menu-toggle').addEventListener('click', function() {
+                document.getElementById('dropdown-menu').classList.toggle('active');
+            });
+            
+            // Close menu when clicking outside
+            document.addEventListener('click', function(event) {
+                const menu = document.getElementById('dropdown-menu');
+                const menuToggle = document.getElementById('menu-toggle');
+                
+                if (!menu.contains(event.target) && !menuToggle.contains(event.target)) {
+                    menu.classList.remove('active');
+                }
+            });
+            
+            // Close modals
+            document.getElementById('close-monthly-modal').addEventListener('click', closeMonthlyModal);
+            
+            // Monthly statement view
+            document.getElementById('view-statement').addEventListener('click', function() {
+                const month = document.getElementById('month-selector').value;
+                showMonthlyStatement(month);
+            });
+            
+            // Download PDF
+            document.getElementById('download-pdf').addEventListener('click', downloadPDF);
+            
+            // Download Excel
+            document.getElementById('download-excel').addEventListener('click', downloadExcel);
+            
+            // Submit data
+            document.getElementById('submit-data').addEventListener('click', function() {
+                saveDailyData();
+            });
+            
+            // Reset form
+            document.getElementById('reset-form').addEventListener('click', resetForm);
+            
+            // Modal overlay
+            document.getElementById('modal-overlay').addEventListener('click', function() {
+                closeAllModals();
+            });
+            
+            // Prevent form submission on enter
+            document.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter') {
+                    e.preventDefault();
+                }
+            });
+        }
+        
+        // Close monthly modal
+        function closeMonthlyModal() {
+            document.getElementById('monthly-modal').classList.remove('active');
+            document.getElementById('modal-overlay').classList.remove('active');
+        }
+        
+        // Close all modals
+        function closeAllModals() {
+            closeMonthlyModal();
+        }
+        
+        // Calculate totals based on student counts and selected items
+        function calculateTotals() {
+            const primaryCount = parseInt(document.getElementById('primary-students').value) || 0;
+            const upperPrimaryCount = parseInt(document.getElementById('upper-primary-students').value) || 0;
+            const totalStudents = primaryCount + upperPrimaryCount;
+            
+            // Reset all quantities to 0 first
+            primaryItems.forEach(item => {
+                const element = document.getElementById(`primary-${item.id}`);
+                if (element) {
+                    element.textContent = `0${item.unit}`;
+                }
+            });
+            
+            upperPrimaryItems.forEach(item => {
+                const element = document.getElementById(`upper-primary-${item.id}`);
+                if (element) {
+                    element.textContent = `0${item.unit}`;
+                }
+            });
+            
+            // Calculate only for selected items
+            selectedFoodItems.forEach(selectedItem => {
+                const primaryItem = primaryItems.find(item => item.id === selectedItem.id);
+                const upperPrimaryItem = upperPrimaryItems.find(item => item.id === selectedItem.id);
+                
+                if (primaryItem) {
+                    const total = primaryCount * primaryItem.quantity;
+                    const element = document.getElementById(`primary-${primaryItem.id}`);
+                    if (element) {
+                        element.textContent = `${total}${primaryItem.unit}`;
+                    }
+                }
+                
+                if (upperPrimaryItem) {
+                    const total = upperPrimaryCount * upperPrimaryItem.quantity;
+                    const element = document.getElementById(`upper-primary-${upperPrimaryItem.id}`);
+                    if (element) {
+                        element.textContent = `${total}${upperPrimaryItem.unit}`;
+                    }
+                }
+            });
+            
+            // Calculate totals based on selected items
+            let totalRice = 0;
+            let totalDal = 0;
+            let totalOil = 0;
+            let totalSoyabin = 0;
+            let totalEggs = 0;
+            let totalVegetables = 0;
+            let totalLadoo = 0;
+            
+            selectedFoodItems.forEach(selectedItem => {
+                if (selectedItem.id === 'rice') {
+                    totalRice = (primaryCount * 100) + (upperPrimaryCount * 150);
+                } else if (selectedItem.id === 'dal') {
+                    totalDal = (primaryCount * 25) + (upperPrimaryCount * 30);
+                } else if (selectedItem.id === 'oil') {
+                    totalOil = (primaryCount * 5) + (upperPrimaryCount * 7.5);
+                } else if (selectedItem.id === 'soyabin') {
+                    totalSoyabin = (primaryCount * 12) + (upperPrimaryCount * 25);
+                } else if (selectedItem.id === 'egg') {
+                    totalEggs = primaryCount + upperPrimaryCount;
+                } else if (selectedItem.id === 'vegetable') {
+                    totalVegetables = (primaryCount * 60) + (upperPrimaryCount * 100);
+                } else if (selectedItem.id === 'ladoo') {
+                    totalLadoo = primaryCount + upperPrimaryCount;
+                }
+            });
+            
+            // Calculate total cost
+            const totalCost = (primaryCount * PRIMARY_COST_PER_STUDENT) + (upperPrimaryCount * UPPER_PRIMARY_COST_PER_STUDENT);
+            
+            // Update summary
+            document.getElementById('total-students').textContent = totalStudents;
+            document.getElementById('total-rice').textContent = `${totalRice}g`;
+            document.getElementById('total-dal').textContent = `${totalDal}g`;
+            document.getElementById('total-oil').textContent = `${totalOil}ml`;
+            document.getElementById('total-soyabin').textContent = `${totalSoyabin}g`;
+            document.getElementById('total-eggs').textContent = totalEggs;
+            document.getElementById('total-vegetables').textContent = `${totalVegetables}g`;
+            document.getElementById('total-ladoo').textContent = totalLadoo;
+            document.getElementById('total-cost').textContent = `₹${totalCost.toFixed(2)}`;
+        }
+        
+        // Save daily data to localStorage
+        function saveDailyData() {
+            const primaryCount = parseInt(document.getElementById('primary-students').value) || 0;
+            const upperPrimaryCount = parseInt(document.getElementById('upper-primary-students').value) || 0;
+            const totalStudents = primaryCount + upperPrimaryCount;
+            
+            if (totalStudents === 0) {
+                showNotification('ଦୟାକରି ଅତି କମରେ ଗୋଟିଏ ଛାତ୍ର ସଂଖ୍ୟା ପ୍ରବେଶ କରନ୍ତୁ / Please enter at least one student count', 'error');
+                return;
+            }
+            
+            const selectedDate = document.getElementById('select-date').value;
+            const foodMenu = document.getElementById('food-menu').value;
+            
+            if (!foodMenu.trim() || foodMenu.includes("କୌଣସି ଖାଦ୍ୟ ସାମଗ୍ରୀ ବଛା ହୋଇନାହିଁ")) {
+                showNotification('ଦୟାକରି ଖାଦ୍ୟ ସାମଗ୍ରୀ ବାଛନ୍ତୁ / Please select food items', 'error');
+                return;
+            }
+            
+            showLoading();
+            
+            setTimeout(() => {
+                // Calculate total cost
+                const totalCost = (primaryCount * PRIMARY_COST_PER_STUDENT) + (upperPrimaryCount * UPPER_PRIMARY_COST_PER_STUDENT);
+                
+                // Get selected food items names
+                const selectedItemsNames = selectedFoodItems.map(item => item.name).join(', ');
+                
+                // Calculate quantities based on selected items
+                let totalRice = 0;
+                let totalDal = 0;
+                let totalOil = 0;
+                let totalSoyabin = 0;
+                let totalEggs = 0;
+                let totalVegetables = 0;
+                let totalLadoo = 0;
+                
+                selectedFoodItems.forEach(selectedItem => {
+                    if (selectedItem.id === 'rice') {
+                        totalRice = (primaryCount * 100) + (upperPrimaryCount * 150);
+                    } else if (selectedItem.id === 'dal') {
+                        totalDal = (primaryCount * 25) + (upperPrimaryCount * 30);
+                    } else if (selectedItem.id === 'oil') {
+                        totalOil = (primaryCount * 5) + (upperPrimaryCount * 7.5);
+                    } else if (selectedItem.id === 'soyabin') {
+                        totalSoyabin = (primaryCount * 12) + (upperPrimaryCount * 25);
+                    } else if (selectedItem.id === 'egg') {
+                        totalEggs = primaryCount + upperPrimaryCount;
+                    } else if (selectedItem.id === 'vegetable') {
+                        totalVegetables = (primaryCount * 60) + (upperPrimaryCount * 100);
+                    } else if (selectedItem.id === 'ladoo') {
+                        totalLadoo = primaryCount + upperPrimaryCount;
+                    }
+                });
+                
+                const dailyData = {
+                    date: selectedDate,
+                    foodMenu: foodMenu,
+                    selectedItems: selectedItemsNames,
+                    primaryStudents: primaryCount,
+                    upperPrimaryStudents: upperPrimaryCount,
+                    totalStudents: totalStudents,
+                    totalRice: totalRice,
+                    totalDal: totalDal,
+                    totalOil: totalOil,
+                    totalSoyabin: totalSoyabin,
+                    totalEggs: totalEggs,
+                    totalVegetables: totalVegetables,
+                    totalLadoo: totalLadoo,
+                    totalCost: totalCost,
+                    timestamp: new Date().getTime()
+                };
+                
+                // Get existing data or initialize empty array
+                let allData = [];
+                try {
+                    const storedData = localStorage.getItem('mdmData');
+                    if (storedData) {
+                        allData = JSON.parse(storedData);
+                    }
+                } catch (error) {
+                    console.error("Error parsing localStorage data:", error);
+                    allData = [];
+                }
+                
+                // Check if data for selected date already exists
+                const existingIndex = allData.findIndex(item => item.date === selectedDate);
+                
+                if (existingIndex !== -1) {
+                    allData[existingIndex] = dailyData;
+                } else {
+                    allData.push(dailyData);
+                }
+                
+                // Save to localStorage
+                try {
+                    localStorage.setItem('mdmData', JSON.stringify(allData));
+                    showNotification('ଡେଟା ସଫଳତାପୂର୍ବକ ସାଇତାଗଲା / Data saved successfully!', 'success');
+                } catch (error) {
+                    console.error("Error saving to localStorage:", error);
+                    showNotification('ଡେଟା ସାଇତିବାରେ ଅସୁବିଧା / Error saving data', 'error');
+                }
+                
+                hideLoading();
+            }, 300);
+        }
+        
+        // Load today's data if exists
+        function loadTodayData() {
+            const selectedDate = document.getElementById('select-date').value;
+            
+            let allData = [];
+            try {
+                const storedData = localStorage.getItem('mdmData');
+                if (storedData) {
+                    allData = JSON.parse(storedData);
+                }
+            } catch (error) {
+                console.error("Error loading data:", error);
+                return;
+            }
+            
+            const todayData = allData.find(item => item.date === selectedDate);
+            
+            if (todayData) {
+                document.getElementById('primary-students').value = todayData.primaryStudents;
+                document.getElementById('upper-primary-students').value = todayData.upperPrimaryStudents;
+                document.getElementById('food-menu').value = todayData.foodMenu || '';
+                
+                // Clear and reload selected food items
+                selectedFoodItems = [];
+                
+                // Parse selected items from saved data
+                if (todayData.selectedItems) {
+                    const itemNames = todayData.selectedItems.split(', ');
+                    itemNames.forEach(itemName => {
+                        const item = availableFoodItems.find(i => i.name === itemName);
+                        if (item) {
+                            selectedFoodItems.push(item);
+                        }
+                    });
+                }
+                
+                // Update UI
+                renderFoodItemSelection();
+                calculateTotals();
+            }
+        }
+        
+        // Show monthly statement in modal
+        function showMonthlyStatement(month) {
+            showLoading();
+            
+            setTimeout(() => {
+                const monthNames = [
+                    "ଜାନୁଆରୀ / January", "ଫେବୃଆରୀ / February", "ମାର୍ଚ୍ଚ / March", 
+                    "ଅପ୍ରେଲ / April", "ମଇ / May", "ଜୁନ / June", 
+                    "ଜୁଲାଇ / July", "ଅଗଷ୍ଟ / August", "ସେପ୍ଟେମ୍ବର / September", 
+                    "ଅକ୍ଟୋବର / October", "ନଭେମ୍ବର / November", "ଡିସେମ୍ବର / December"
+                ];
+                
+                document.getElementById('modal-title').textContent = `${monthNames[month]} - ମାସିକ ବିବରଣୀ / Monthly Statement`;
+                
+                let allData = [];
+                try {
+                    const storedData = localStorage.getItem('mdmData');
+                    if (storedData) {
+                        allData = JSON.parse(storedData);
+                    }
+                } catch (error) {
+                    console.error("Error loading monthly data:", error);
+                    allData = [];
+                }
+                
+                const monthlyData = allData.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate.getMonth() == month;
+                }).sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                const tableBody = document.getElementById('monthly-table-body');
+                tableBody.innerHTML = '';
+                
+                if (monthlyData.length === 0) {
+                    tableBody.innerHTML = `<tr><td colspan="6" style="text-align:center; padding:20px;">ଏହି ମାସ ପାଇଁ କୌଣସି ଡେଟା ଉପଲବ୍ଧ ନାହିଁ / No data available for this month</td></tr>`;
+                } else {
+                    monthlyData.forEach(data => {
+                        const row = document.createElement('tr');
+                        const date = new Date(data.date);
+                        const formattedDate = date.toLocaleDateString('or-IN');
+                        
+                        // Truncate menu if too long
+                        const menuText = data.foodMenu.length > 30 ? 
+                            data.foodMenu.substring(0, 30) + '...' : 
+                            data.foodMenu;
+                        
+                        row.innerHTML = `
+                            <td>${formattedDate}</td>
+                            <td title="${data.foodMenu}">${menuText}</td>
+                            <td>${data.primaryStudents}</td>
+                            <td>${data.upperPrimaryStudents}</td>
+                            <td>${data.totalStudents}</td>
+                            <td>₹${data.totalCost.toFixed(2)}</td>
+                        `;
+                        tableBody.appendChild(row);
+                    });
+                    
+                    // Add totals row
+                    const totals = monthlyData.reduce((acc, data) => {
+                        acc.primaryStudents += data.primaryStudents;
+                        acc.upperPrimaryStudents += data.upperPrimaryStudents;
+                        acc.totalStudents += data.totalStudents;
+                        acc.totalCost += data.totalCost;
+                        return acc;
+                    }, { primaryStudents: 0, upperPrimaryStudents: 0, totalStudents: 0, totalCost: 0 });
+                    
+                    const totalsRow = document.createElement('tr');
+                    totalsRow.style.fontWeight = 'bold';
+                    totalsRow.style.background = '#f5f5f5';
+                    totalsRow.innerHTML = `
+                        <td>ସର୍ବମୋଟ / Total</td>
+                        <td>-</td>
+                        <td>${totals.primaryStudents}</td>
+                        <td>${totals.upperPrimaryStudents}</td>
+                        <td>${totals.totalStudents}</td>
+                        <td>₹${totals.totalCost.toFixed(2)}</td>
+                    `;
+                    tableBody.appendChild(totalsRow);
+                }
+                
+                document.getElementById('monthly-modal').classList.add('active');
+                document.getElementById('modal-overlay').classList.add('active');
+                
+                hideLoading();
+            }, 300);
+        }
+        
+        // Download PDF
+        function downloadPDF() {
+            showLoading();
+            
+            setTimeout(() => {
+                const month = document.getElementById('month-selector').value;
+                const monthNames = [
+                    "January", "February", "March", "April", "May", "June", 
+                    "July", "August", "September", "October", "November", "December"
+                ];
+                
+                const { jsPDF } = window.jspdf;
+                const doc = new jsPDF();
+                
+                // Get monthly data
+                let allData = [];
+                try {
+                    const storedData = localStorage.getItem('mdmData');
+                    if (storedData) {
+                        allData = JSON.parse(storedData);
+                    }
+                } catch (error) {
+                    console.error("Error loading data for PDF:", error);
+                    showNotification('Error loading data for PDF', 'error');
+                    hideLoading();
+                    return;
+                }
+                
+                const monthlyData = allData.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate.getMonth() == month;
+                }).sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                // Set title
+                doc.setFontSize(16);
+                doc.text(`Monthly MDM Statement - ${monthNames[month]}`, 105, 15, { align: 'center' });
+                
+                // Add date
+                doc.setFontSize(10);
+                doc.text(`Generated on: ${new Date().toLocaleDateString('en-IN')}`, 105, 25, { align: 'center' });
+                
+                if (monthlyData.length === 0) {
+                    doc.setFontSize(12);
+                    doc.text("No data available for this month", 105, 40, { align: 'center' });
+                } else {
+                    // Create table headers
+                    const headers = [["Date", "Food Menu", "Primary", "Upper Primary", "Total Students", "Total Cost (₹)"]];
+                    
+                    // Create table data
+                    const data = monthlyData.map(item => {
+                        const date = new Date(item.date);
+                        const formattedDate = date.toLocaleDateString('en-IN');
+                        const menuText = item.foodMenu.length > 30 ? 
+                            item.foodMenu.substring(0, 30) + '...' : 
+                            item.foodMenu;
+                        
+                        return [
+                            formattedDate,
+                            menuText,
+                            item.primaryStudents.toString(),
+                            item.upperPrimaryStudents.toString(),
+                            item.totalStudents.toString(),
+                            `₹${item.totalCost.toFixed(2)}`
+                        ];
+                    });
+                    
+                    // Add totals row
+                    const totals = monthlyData.reduce((acc, data) => {
+                        acc.primaryStudents += data.primaryStudents;
+                        acc.upperPrimaryStudents += data.upperPrimaryStudents;
+                        acc.totalStudents += data.totalStudents;
+                        acc.totalCost += data.totalCost;
+                        return acc;
+                    }, { primaryStudents: 0, upperPrimaryStudents: 0, totalStudents: 0, totalCost: 0 });
+                    
+                    data.push([
+                        "TOTAL",
+                        "",
+                        totals.primaryStudents.toString(),
+                        totals.upperPrimaryStudents.toString(),
+                        totals.totalStudents.toString(),
+                        `₹${totals.totalCost.toFixed(2)}`
+                    ]);
+                    
+                    // Generate table
+                    doc.autoTable({
+                        head: headers,
+                        body: data,
+                        startY: 30,
+                        theme: 'grid',
+                        headStyles: { fillColor: [41, 128, 185] },
+                        alternateRowStyles: { fillColor: [245, 245, 245] },
+                        margin: { top: 30 }
+                    });
+                }
+                
+                // Save the PDF
+                doc.save(`MDM_Statement_${monthNames[month]}.pdf`);
+                showNotification('PDF ଡାଉନଲୋଡ୍ ଆରମ୍ଭ ହେଲା / PDF download started', 'success');
+                hideLoading();
+            }, 500);
+        }
+        
+        // Download Excel
+        function downloadExcel() {
+            showLoading();
+            
+            setTimeout(() => {
+                const month = document.getElementById('month-selector').value;
+                const monthNames = [
+                    "January", "February", "March", "April", "May", "June", 
+                    "July", "August", "September", "October", "November", "December"
+                ];
+                
+                // Get monthly data
+                let allData = [];
+                try {
+                    const storedData = localStorage.getItem('mdmData');
+                    if (storedData) {
+                        allData = JSON.parse(storedData);
+                    }
+                } catch (error) {
+                    console.error("Error loading data for Excel:", error);
+                    showNotification('Error loading data for Excel', 'error');
+                    hideLoading();
+                    return;
+                }
+                
+                const monthlyData = allData.filter(item => {
+                    const itemDate = new Date(item.date);
+                    return itemDate.getMonth() == month;
+                }).sort((a, b) => new Date(a.date) - new Date(b.date));
+                
+                if (monthlyData.length === 0) {
+                    showNotification('ଏହି ମାସ ପାଇଁ କୌଣସି ଡେଟା ଉପଲବ୍ଧ ନାହିଁ / No data available for this month', 'error');
+                    hideLoading();
+                    return;
+                }
+                
+                // Create worksheet data
+                const worksheetData = [
+                    ["Monthly MDM Statement", "", "", "", "", ""],
+                    [`Month: ${monthNames[month]}`, "", "", "", "", ""],
+                    [`Generated on: ${new Date().toLocaleDateString('en-IN')}`, "", "", "", "", ""],
+                    [],
+                    ["Date", "Food Menu", "Primary Students", "Upper Primary Students", "Total Students", "Total Cost (₹)"]
+                ];
+                
+                // Add data rows
+                monthlyData.forEach(item => {
+                    const date = new Date(item.date);
+                    const formattedDate = date.toLocaleDateString('en-IN');
+                    worksheetData.push([
+                        formattedDate,
+                        item.foodMenu,
+                        item.primaryStudents,
+                        item.upperPrimaryStudents,
+                        item.totalStudents,
+                        item.totalCost
+                    ]);
+                });
+                
+                // Add totals row
+                const totals = monthlyData.reduce((acc, data) => {
+                    acc.primaryStudents += data.primaryStudents;
+                    acc.upperPrimaryStudents += data.upperPrimaryStudents;
+                    acc.totalStudents += data.totalStudents;
+                    acc.totalCost += data.totalCost;
+                    return acc;
+                }, { primaryStudents: 0, upperPrimaryStudents: 0, totalStudents: 0, totalCost: 0 });
+                
+                worksheetData.push([]);
+                worksheetData.push([
+                    "TOTAL",
+                    "",
+                    totals.primaryStudents,
+                    totals.upperPrimaryStudents,
+                    totals.totalStudents,
+                    totals.totalCost
+                ]);
+                
+                // Create worksheet
+                const worksheet = XLSX.utils.aoa_to_sheet(worksheetData);
+                
+                // Create workbook
+                const workbook = XLSX.utils.book_new();
+                XLSX.utils.book_append_sheet(workbook, worksheet, "MDM Statement");
+                
+                // Generate Excel file
+                XLSX.writeFile(workbook, `MDM_Statement_${monthNames[month]}.xlsx`);
+                showNotification('Excel ଡାଉନଲୋଡ୍ ଆରମ୍ଭ ହେଲା / Excel download started', 'success');
+                hideLoading();
+            }, 500);
+        }
+        
+        // Reset form
+        function resetForm() {
+            if (confirm('ଆପଣ ନିଶ୍ଚିତ କି ଆପଣ ଫର୍ମ ରିସେଟ୍ କରିବାକୁ ଚାହୁଁଛନ୍ତି? / Are you sure you want to reset the form?')) {
+                document.getElementById('primary-students').value = 0;
+                document.getElementById('upper-primary-students').value = 0;
+                
+                // Auto-select items based on current date
+                const currentDate = new Date();
+                const dayName = getDayName(currentDate);
+                autoSelectDayItems(dayName);
+                renderFoodItemSelection();
+                
+                calculateTotals();
+                showNotification('ଫର୍ମ ରିସେଟ୍ ହେଲା / Form reset successfully', 'success');
+            }
+        }
+    </script>
+</body>
+</html>
